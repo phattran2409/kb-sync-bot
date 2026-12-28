@@ -1,4 +1,8 @@
-"""Part 2: sanity check. Usage: python scripts/ask.py "your question" """
+"""Part 2: sanity check. Usage: python scripts/ask.py "your question" [--raw]
+
+--raw also prints the JSON response of the API, without the long signatures.
+"""
+import json
 import sys
 from pathlib import Path
 
@@ -54,7 +58,7 @@ def create_interaction(client, model: str, **request):
             print(f"{name} is unavailable ({status or 'timeout'}), trying another model", file=sys.stderr)
 
 
-def main(question: str) -> None:
+def main(question: str, raw: bool = False) -> None:
     system_prompt = (ROOT / "prompts" / "system_prompt.txt").read_text(encoding="utf-8")
     settings = config.load()
     store = uploader.find_store(settings)
@@ -67,9 +71,16 @@ def main(question: str) -> None:
         input=question,
         tools=[{"type": "file_search", "file_search_store_names": [store]}],
     )
+    if raw:
+        response = json.loads(interaction.model_dump_json(exclude_none=True))
+        for step in response.get("steps", []):
+            step.pop("signature", None)
+        print(json.dumps(response, indent=2, ensure_ascii=False))
+        print("\n===== ANSWER =====")
     print(with_citations(*read_answer(interaction)))
 
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")  # Windows consoles default to a legacy code page
-    main(sys.argv[1] if len(sys.argv) > 1 else "How do I add a YouTube video?")
+    args = [a for a in sys.argv[1:] if a != "--raw"]
+    main(args[0] if args else "How do I add a YouTube video?", raw="--raw" in sys.argv)
