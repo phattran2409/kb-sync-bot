@@ -8,6 +8,9 @@ sys.path.insert(0, str(ROOT))
 from app import config, uploader  # noqa: E402
 
 MAX_CITATIONS = 3
+FALLBACK_MODEL = "gemini-3.5-flash-lite"  # used when the main model is overloaded
+MODEL_TIMEOUT_SECONDS = 40
+TEMPORARY_STATUS = {429, 500, 502, 503, 504}
 
 
 def read_answer(interaction) -> tuple[str, list[str]]:
@@ -38,14 +41,28 @@ def with_citations(answer: str, urls: list[str]) -> str:
     return answer + "\n\n" + "\n".join(f"Article URL: {u}" for u in urls[:MAX_CITATIONS])
 
 
+def create_interaction(client, model: str, **request):
+    """Ask `model`; if it is overloaded or too slow, ask the fallback model."""
+    models = list(dict.fromkeys([model, FALLBACK_MODEL]))
+    for name in models:
+        try:
+            return client.interactions.create(model=name, timeout=MODEL_TIMEOUT_SECONDS, **request)
+        except Exception as error:
+            status = getattr(error, "status_code", None)  # None for a timeout
+            if name == models[-1] or (status and status not in TEMPORARY_STATUS):
+                raise
+            print(f"{name} is unavailable ({status or 'timeout'}), trying another model", file=sys.stderr)
+
+
 def main(question: str) -> None:
     system_prompt = (ROOT / "prompts" / "system_prompt.txt").read_text(encoding="utf-8")
     settings = config.load()
     store = uploader.find_store(settings)
     if store is None:
         raise SystemExit(f"Store {settings.store_name!r} not found. Run python main.py first.")
-    interaction = uploader.get_client(settings.api_key).interactions.create(
-        model=settings.model,
+    interaction = create_interaction(
+        uploader.get_client(settings.api_key, attempts=1),
+        settings.model,
         system_instruction=system_prompt,
         input=question,
         tools=[{"type": "file_search", "file_search_store_names": [store]}],

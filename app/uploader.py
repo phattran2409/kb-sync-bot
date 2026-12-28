@@ -18,9 +18,9 @@ POLL_SECONDS = 2
 UPLOAD_TIMEOUT_SECONDS = 300
 
 
-@lru_cache(maxsize=1)
-def get_client(api_key: str) -> genai.Client:
-    retry = types.HttpRetryOptions(attempts=5, http_status_codes=[429, 500, 502, 503, 504])
+@lru_cache
+def get_client(api_key: str, attempts: int = 5) -> genai.Client:
+    retry = types.HttpRetryOptions(attempts=attempts, http_status_codes=[429, 500, 502, 503, 504])
     return genai.Client(api_key=api_key, http_options=types.HttpOptions(retry_options=retry))
 
 
