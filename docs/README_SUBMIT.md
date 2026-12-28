@@ -41,4 +41,6 @@ repository secret `API_KEY`).
 TODO: link
 
 ## Sample answer
-TODO: screenshot
+ 
+![sample answer](/docs/Screenshot01.png)
+![sample answer 02](/docs/Screenshot%202026-12-29%20020417.png)
