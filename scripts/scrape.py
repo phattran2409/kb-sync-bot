@@ -1,4 +1,3 @@
-"""Run part 1 only (no API key needed): python scripts/scrape.py"""
 import sys
 from pathlib import Path
 
