@@ -38,9 +38,9 @@ the store and logged as a warning.
 GitHub Actions, daily at 02:17 UTC (`.github/workflows/daily-sync.yml`, needs the
 repository secret `API_KEY`).
 
-TODO: link
+- All runs: https://github.com/phattran2409/kb-sync-bot/actions/workflows/daily-sync.yml
+- Sample run: https://github.com/phattran2409/kb-sync-bot/actions/runs/52372341262
 
 ## Sample answer
  
-![sample answer](/docs/Screenshot01.png)
-![sample answer 02](/docs/Screenshot%202026-12-29%20020417.png)
+![sample answer](/docs/Screenshot%202026-12-29%20020417.png)
