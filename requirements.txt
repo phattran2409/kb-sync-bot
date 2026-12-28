@@ -1,0 +1,6 @@
+requests
+markdownify
+google-genai
+python-dotenv
+pytest
+beautifulsoup4
